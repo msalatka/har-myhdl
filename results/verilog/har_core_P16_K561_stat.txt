@@ -1,0 +1,31 @@
+
+3. Printing statistics.
+
+=== har_core_P16_K561 ===
+
+   Number of wires:               1512
+   Number of wire bits:          12444
+   Number of public wires:         176
+   Number of public wire bits:    2067
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3540
+     BUFG                            1
+     CARRY4                        142
+     DSP48E1                        16
+     FDRE                         1765
+     IBUF                           62
+     INV                            37
+     LUT2                          145
+     LUT3                          858
+     LUT4                           20
+     LUT5                          111
+     LUT6                          262
+     MUXF7                           3
+     MUXF8                           1
+     OBUF                            4
+     RAM32M                         96
+     RAMB18E1                        1
+     RAMB36E1                       16
+

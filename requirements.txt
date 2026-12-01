@@ -1,0 +1,6 @@
+numpy
+scikit-learn
+matplotlib
+pytest
+# wersja z GitHuba jest nowsza niż ta na PyPI
+myhdl @ git+https://github.com/myhdl/myhdl.git
