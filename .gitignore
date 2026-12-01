@@ -1,0 +1,9 @@
+# dane UCI HAR pobierane automatycznie (ok. 60 MB)
+data/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+*.vcd
+*.zip
