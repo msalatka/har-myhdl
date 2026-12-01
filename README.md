@@ -1,4 +1,4 @@
-# HAR na FPGA: sieć MLP jako układ w MyHDL
+# HAR: sieć neuronowa jako układ cyfrowy w MyHDL
 
 Rozpoznawanie aktywności człowieka (chodzenie, schody w górę, schody w dół, siedzenie, stanie, leżenie)
 z sygnałów smartfona. Sieć MLP 561 → 64 → 6 jest kwantyzowana do int8 i zbudowana jako układ cyfrowy
@@ -23,26 +23,23 @@ AGH University of Krakow · Jurek, Książek, Surówka.
 | Te same decyzje float i int8 | 99,80 % okien |
 | Najczęstsza pomyłka | siedzenie ↔ stanie (53 % błędów) |
 
-| Wersja | Zmiana | Takty na okno | Dokładność int8 |
-| --- | --- | --- | --- |
-| W0 | 1 jednostka MAC | 37 135 | 95,05 % |
-| W1 | 4 / 16 / 64 jednostki MAC | 9 743 / 2 895 / 1 200 | 95,05 % |
-| W2 | 256 / 128 / 64 / 32 cechy | 17 310 / 8 990 / 4 830 / 2 750 | 91,11 / 90,91 / 87,51 / 84,05 % |
-
 Wszystkie zasymulowane okna dały w układzie te same klasy co model NumPy.
 
-Pełna tabela (z `results/tabela_wynikow.md`; DSP i BRAM bez dopisku „szac.” pochodzą z syntezy w Yosys):
+Wszystkie wersje (takty z symulacji, czas przy zegarze 100 MHz; DSP i BRAM bez dopisku „szac.” z syntezy w Yosys, pozostałe wyliczone):
 
-| wersja | P (MAC) | K (cechy) | takty/okno | czas [µs] | DSP | BRAM36 | wagi [B] | dokładność int8 [%] | energia obl. [nJ] |
+| wersja | P (MAC) | K (cechy) | takty na okno | czas [µs] | DSP | BRAM36 | wagi [B] | dokładność int8 [%] | energia obl. [nJ] |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| W0 | 1 | 561 | 37135 | 371.4 | 1 | 10.0 | 36288 | 95.05 | 10.89 |
-| W1 (P=4) | 4 | 561 | 9743 | 97.4 | 4 (szac.) | 10.5 (szac.) | 36288 | 95.05 | 10.89 |
-| W1 (P=16) | 16 | 561 | 2895 | 28.9 | 16 | 16.5 | 36288 | 95.05 | 10.89 |
-| W1 (P=64) | 64 | 561 | 1200 | 12.0 | 64 (szac.) | 32.5 (szac.) | 36288 | 95.05 | 10.89 |
-| W2 (K=256) | 1 | 256 | 17310 | 173.1 | 1 (szac.) | 5 (szac.) | 16768 | 91.11 | 5.03 |
-| W2 (K=128) | 1 | 128 | 8990 | 89.9 | 1 (szac.) | 3 (szac.) | 8576 | 90.91 | 2.57 |
-| W2 (K=64) | 1 | 64 | 4830 | 48.3 | 1 (szac.) | 1.5 (szac.) | 4480 | 87.51 | 1.34 |
-| W2 (K=32) | 1 | 32 | 2750 | 27.5 | 1 (szac.) | 1 (szac.) | 2432 | 84.05 | 0.73 |
+| **W0** | 1 | 561 | 37 135 | 371,4 | 1 | 10 | 36 288 | 95,05 | 10,89 |
+| W1 | 4 | 561 | 9 743 | 97,4 | 4 (szac.) | 10,5 (szac.) | 36 288 | 95,05 | 10,89 |
+| W1 | 16 | 561 | 2 895 | 29,0 | 16 | 16,5 | 36 288 | 95,05 | 10,89 |
+| W1 | 64 | 561 | 1 200 | 12,0 | 64 (szac.) | 32,5 (szac.) | 36 288 | 95,05 | 10,89 |
+| W2 | 1 | 256 | 17 310 | 173,1 | 1 (szac.) | 5 (szac.) | 16 768 | 91,11 | 5,03 |
+| **W2** | 1 | 128 | 8 990 | 89,9 | 1 (szac.) | 3 (szac.) | 8 576 | 90,91 | 2,57 |
+| W2 | 1 | 64 | 4 830 | 48,3 | 1 (szac.) | 1,5 (szac.) | 4 480 | 87,51 | 1,34 |
+| W2 | 1 | 32 | 2 750 | 27,5 | 1 (szac.) | 1 (szac.) | 2 432 | 84,05 | 0,73 |
+
+W0 to wersja podstawowa, W1 ma więcej jednostek MAC, W2 mniej cech na wejściu. Pogrubione: wersje polecane
+(W0, gdy liczy się dokładność; W2 ze 128 cechami, gdy liczy się energia i pamięć).
 
 ![Wykresy wersji](results/wykresy_wariantow.png)
 
@@ -72,7 +69,7 @@ python scripts/run_all.py --data synthetic --n-sim-w0 2 --n-sim-w1 1 --n-sim-w2 
 ```
 
 Zbiór UCI HAR (ok. 60 MB) pobiera się automatycznie do `data/` przy pierwszym uruchomieniu.
-Pełny przebieg trwa ok. 15–25 minut, najdłużej trwają symulacje.
+Pełny przebieg z syntezą trwa w Colabie ok. 4–5 minut, najdłużej trwają symulacje.
 
 ## Struktura
 
@@ -112,6 +109,9 @@ tests/test_hw.py           zgodność bit w bit i liczba taktów
 - Symulowana jest część okien testowych (symulacja w Pythonie jest wolna). Dokładność na wszystkich
   oknach liczy model NumPy, który liczy identycznie jak układ.
 - Zasoby z Yosys są orientacyjne; dokładne liczby i moc daje Vivado.
+- Układ nie był uruchamiany na fizycznej płytce FPGA: weryfikacja to symulacja i synteza.
+- Nie zrobiono: pomiaru mocy i maksymalnej częstotliwości zegara (wymaga Vivado) ani wersji ze splotem 1D
+  na surowym sygnale (W3).
 
 ## Źródła
 
